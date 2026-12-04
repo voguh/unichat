@@ -37,8 +37,8 @@ importers:
         specifier: 2.5.1
         version: 2.5.1
       '@voguh/unichat-ui':
-        specifier: 0.5.1
-        version: 0.5.1(@preact/compat@18.3.2(preact@10.29.8))(@preact/compat@18.3.2(preact@10.29.8))
+        specifier: 0.5.2
+        version: 0.5.2(@preact/compat@18.3.2(preact@10.29.8))(@preact/compat@18.3.2(preact@10.29.8))
       mitt:
         specifier: 3.0.1
         version: 3.0.1
@@ -182,8 +182,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@ctrl/tinycolor@4.2.1':
-    resolution: {integrity: sha512-Vh5uy9Y1JBMId6J1f68TMXnZrTCvNdo9Fu2k0d1YnJngR+sM5kWTKl441c/3TFs+cG0NWOjRWgQ/iaWhbYx+7A==}
+  '@ctrl/tinycolor@4.3.2':
+    resolution: {integrity: sha512-2UDbkHfMvSXVPLkj7VEwS9NMtu/miOOwkHGn7loA8zxUROlwpJF1UYqXfaIHIaHD4o5a80ouir6QyXbimLk9fg==}
     engines: {node: '>=14'}
 
   '@emnapi/core@2.0.0-beta.3':
@@ -780,8 +780,8 @@ packages:
   '@voguh/unichat-api@file:../unichat-api':
     resolution: {directory: ../unichat-api, type: directory}
 
-  '@voguh/unichat-ui@0.5.1':
-    resolution: {integrity: sha512-aHy735L+1eXuiUSxOSQYOFwon6Z74uRlCwoyNSluNaWW1P7eEuTaHwJSIkfb4yNYRdjYogqHnnGYDUTWzeFJAg==}
+  '@voguh/unichat-ui@0.5.2':
+    resolution: {integrity: sha512-1FC239Yv3b0V35hHXEUFYC0Ap4eACZfBbUz3n4IE5okcu1I1eNJIZ9LRFaj5C9zabuHfXPcBD4a2i6ybOUwIVQ==}
     peerDependencies:
       react: '>=18 <20'
       react-dom: '>=18 <20'
@@ -917,8 +917,8 @@ packages:
     resolution: {integrity: sha512-cgwlv/1iFQiFnU96XXgROh8xTeetsnJiDsTc7TYCLFd9+/WNkIqPTxiM/8pSd8VIrhXGTf1Ny1q1hquVqDJB5w==}
     engines: {node: '>= 4'}
 
-  dompurify@3.4.17:
-    resolution: {integrity: sha512-B/pSlYVHQ58kqISD/yDjuJ1yfzI34m1gF4lAod2bwSRhiN4K5Cl3H8Af7hqB2PmTL911tdEudnnXn5FnhRoz0w==}
+  dompurify@3.5.0:
+    resolution: {integrity: sha512-LYC0ZkE8P1V42JsRYTwMdme/2ET8SpOc5AA2eOFjP/IadvRd2fwiT4TVz5vkfy0XUx12aS2UaRkTnfVPNOv9vw==}
 
   domutils@3.2.2:
     resolution: {integrity: sha512-6kZKyUajlDuqlHKVX1w7gyslj9MPIXzIFiz/rGu35uC1wMi+kMhQwGhl4lt9unC9Vb9INnY9Z3/ZA3+FhASLaw==}
@@ -1112,8 +1112,8 @@ packages:
   magic-string@1.4.5:
     resolution: {integrity: sha512-oLLC2+YvQUfAa+vxoufE/yc1icb87M9iXIRqAoR/2EhE/8cb3SF/+Gi0c2By1B+5Vz2e2vQtUvHiu1+63Znh+w==}
 
-  marked@18.1.1:
-    resolution: {integrity: sha512-zEGgrtUG8crk+TrMacJSVABU4DYDDkS8uqgU3ohrn/2fW9C2AEfUrO3m6IhpIpQpl7YcVpiXXC9cSMWDANT3dg==}
+  marked@18.3.0:
+    resolution: {integrity: sha512-ed8zmPXlBb3UfGXN5iHMQyMhFpdqLgoV5umUXx/Q1R+FW3q8VpqpyoKUwlENL9appo2UMvNLURDVaT3AMOryGA==}
     engines: {node: '>= 20'}
     hasBin: true
 
@@ -1399,7 +1399,7 @@ snapshots:
   '@biomejs/cli-win32-x64@2.6.9':
     optional: true
 
-  '@ctrl/tinycolor@4.2.1': {}
+  '@ctrl/tinycolor@4.3.2': {}
 
   '@emnapi/core@2.0.0-beta.3':
     dependencies:
@@ -1967,14 +1967,14 @@ snapshots:
     dependencies:
       '@types/jquery': 3.5.32
 
-  '@voguh/unichat-ui@0.5.1(@preact/compat@18.3.2(preact@10.29.8))(@preact/compat@18.3.2(preact@10.29.8))':
+  '@voguh/unichat-ui@0.5.2(@preact/compat@18.3.2(preact@10.29.8))(@preact/compat@18.3.2(preact@10.29.8))':
     dependencies:
-      '@ctrl/tinycolor': 4.2.1
+      '@ctrl/tinycolor': 4.3.2
       '@floating-ui/dom': 1.8.0
       '@headlessui/react': 2.2.10(@preact/compat@18.3.2(preact@10.29.8))(@preact/compat@18.3.2(preact@10.29.8))
-      dompurify: 3.4.17
+      dompurify: 3.5.0
       lean-qr: 2.7.4
-      marked: 18.1.1
+      marked: 18.3.0
       react: '@preact/compat@18.3.2(preact@10.29.8)'
       react-dom: '@preact/compat@18.3.2(preact@10.29.8)'
 
@@ -2084,7 +2084,7 @@ snapshots:
     dependencies:
       domelementtype: 2.3.0
 
-  dompurify@3.4.17:
+  dompurify@3.5.0:
     optionalDependencies:
       '@types/trusted-types': 2.0.7
 
@@ -2253,7 +2253,7 @@ snapshots:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  marked@18.1.1: {}
+  marked@18.3.0: {}
 
   mime-db@1.52.0: {}
 
