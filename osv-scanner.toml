@@ -24,6 +24,21 @@ ignoreUntil = 2027-01-24
 reason = "zvariant_derive is unmaintained, pulled by zbus (tauri-plugin-opener); no fixed version"
 
 [[IgnoredVulns]]
+id = "RUSTSEC-2026-0543"
+ignoreUntil = 2027-01-24
+reason = "chrono is unmaintained, only in Cargo.lock via serde_with with no feature enabling it; no fixed version"
+
+[[IgnoredVulns]]
+id = "GHSA-ghv9-86vm-4v8m"
+ignoreUntil = 2026-12-06
+reason = "cross-spawn 7.1.0 (via cross-env) is still in pnpm minimumReleaseAge quarantine"
+
+[[IgnoredVulns]]
+id = "GHSA-m6qr-m48x-3xhh"
+ignoreUntil = 2026-12-06
+reason = "cross-spawn 7.1.0 (via cross-env) is still in pnpm minimumReleaseAge quarantine"
+
+[[IgnoredVulns]]
 id = "GHSA-w5hq-g745-h8pq"
 ignoreUntil = 2027-01-24
 reason = "uuid 8 is pinned by @ngneat/falso; the bug affects only v3/v5/v6 with a caller-provided buffer"
