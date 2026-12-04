@@ -15,12 +15,12 @@
             "csp": {
                 "default-src": ["'self'"],
 
-                "script-src": ["'self'", "'unsafe-inline'"],
-                "script-src-elem": ["'self'", "'unsafe-inline'"],
+                "script-src": ["'self'", "'unsafe-inline'", "http://localhost:9527"],
+                "script-src-elem": ["'self'", "'unsafe-inline'", "http://localhost:9527"],
                 "script-src-attr": ["'none'"],
 
-                "style-src": ["'self'", "'unsafe-inline'"],
-                "style-src-elem": ["'self'", "'unsafe-inline'"],
+                "style-src": ["'self'", "'unsafe-inline'", "http://localhost:9527"],
+                "style-src-elem": ["'self'", "'unsafe-inline'", "http://localhost:9527"],
                 "style-src-attr": ["'unsafe-inline'"],
 
                 "img-src": ["'self'", "data:", "http://localhost:9527", "https:"],
