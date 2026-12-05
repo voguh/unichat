@@ -5233,6 +5233,7 @@ dependencies = [
  "log",
  "mime_guess",
  "mlua",
+ "percent-encoding",
  "regex",
  "serde",
  "serde-saphyr",

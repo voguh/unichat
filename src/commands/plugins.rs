@@ -37,7 +37,8 @@ pub struct SerializedPluginMetadata {
     path: PathBuf,
     icon: Option<String>,
     status: PluginStatus,
-    messages: Vec<String>
+    messages: Vec<String>,
+    has_settings: bool
 }
 
 #[tauri::command]
@@ -59,7 +60,8 @@ pub async fn get_plugins<R: Runtime>(_app: AppHandle<R>) -> Result<Vec<Serialize
             path: plugin.get_plugin_path(),
             icon: plugin.get_icon().map(|bytes| format!("data:image/png;base64,{}", base64::encode(bytes))),
             status: plugin.get_status(),
-            messages: plugin.get_messages()
+            messages: plugin.get_messages(),
+            has_settings: plugin.get_settings_html_path().exists()
         };
 
         serialized_plugins.push(metadata);

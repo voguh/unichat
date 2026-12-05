@@ -203,6 +203,7 @@ fn main() {
         )
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_store::Builder::default().build())
+        .register_uri_scheme_protocol(plugins::SETTINGS_PROTOCOL, plugins::handle_settings_protocol)
         .invoke_handler(tauri::generate_handler![
             commands::dispatch_clear_chat,
             commands::get_releases,

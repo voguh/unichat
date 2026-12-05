@@ -26,6 +26,7 @@ export interface PluginDisplayInfo {
 export interface PluginRuntimeInfo {
     path: string;
     messages: string[];
+    hasSettings: boolean;
 }
 
 export interface PluginCommunityDisplayInfo extends CommunityPlugin {
@@ -49,15 +50,22 @@ function toCommunityDisplay(plugin: CommunityPlugin, localPlugin: PluginMetadata
     if (plugin.installedVersion == null) {
         return { ...plugin, variant: "community" };
     } else if (localPlugin != null) {
-        const { path, status, messages } = localPlugin;
-        return { ...plugin, variant: "installed", path, status, messages };
+        const { path, status, messages, hasSettings } = localPlugin;
+        return { ...plugin, variant: "installed", path, status, messages, hasSettings };
     }
 
-    return { ...plugin, variant: "installed", path: `${UNICHAT_PLUGINS_DIR}/${plugin.id}`, status: null, messages: [] };
+    return {
+        ...plugin,
+        variant: "installed",
+        path: `${UNICHAT_PLUGINS_DIR}/${plugin.id}`,
+        status: null,
+        messages: [],
+        hasSettings: false
+    };
 }
 
 function toLocalDisplay(plugin: PluginMetadata): PluginLocalDisplayInfo {
-    const { id, name, version, author, license, homepage, path, status, messages } = plugin;
+    const { id, name, version, author, license, homepage, path, status, messages, hasSettings } = plugin;
 
     return {
         variant: "local",
@@ -70,7 +78,8 @@ function toLocalDisplay(plugin: PluginMetadata): PluginLocalDisplayInfo {
         iconUrl: getPluginIconDataUrl(plugin),
         path,
         status,
-        messages
+        messages,
+        hasSettings
     };
 }
 

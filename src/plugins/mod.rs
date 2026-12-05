@@ -33,6 +33,12 @@ use crate::utils::semver::VersionRange;
 
 mod instance;
 mod runtime;
+mod settings_protocol;
+
+/* ========================================================================== */
+
+pub use settings_protocol::SETTINGS_PROTOCOL;
+pub use settings_protocol::handle_settings_protocol;
 
 /* ========================================================================== */
 
@@ -40,6 +46,8 @@ const PLUGIN_ASSETS_DIR: &str = "assets";
 const PLUGIN_DATA_DIR: &str = "data";
 const PLUGIN_ENTRYPOINT_FILE: &str = "main.lua";
 const PLUGIN_ICON_FILE: &str = "icon.png";
+const PLUGIN_SETTINGS_DIR: &str = "settings";
+const PLUGIN_SETTINGS_HTML_FILE: &str = "settings.html";
 pub const PLUGIN_WIDGETS_DIR: &str = "widgets";
 
 /* ========================================================================== */
@@ -197,6 +205,14 @@ impl PluginMetadata {
 
     fn get_entrypoint_path(&self) -> PathBuf {
         return self.get_data_path().join(PLUGIN_ENTRYPOINT_FILE);
+    }
+
+    fn get_settings_path(&self) -> PathBuf {
+        return self.path.join(PLUGIN_SETTINGS_DIR);
+    }
+
+    pub fn get_settings_html_path(&self) -> PathBuf {
+        return self.get_settings_path().join(PLUGIN_SETTINGS_HTML_FILE);
     }
 
     pub fn get_widgets_path(&self) -> PathBuf {

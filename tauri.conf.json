@@ -27,7 +27,7 @@
                 "media-src": ["http://localhost:9527", "https:"],
                 "font-src": ["'self'"],
                 "connect-src": ["'self'", "ipc:", "http://ipc.localhost", "https:"],
-                "frame-src": ["http://localhost:9527"]
+                "frame-src": ["http://localhost:9527", "unichat-plugin:", "http://unichat-plugin.localhost"]
             }
         }
     },

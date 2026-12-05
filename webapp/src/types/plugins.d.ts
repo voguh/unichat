@@ -24,4 +24,5 @@ export interface PluginMetadata {
     icon: string | null;
     status: PluginStatus;
     messages: string[];
+    hasSettings: boolean;
 }

@@ -29,6 +29,7 @@ import {
     getCommunityAddonStatus
 } from "unichat/__internal__/CommunityAddons/utils/getCommunityAddonStatus";
 import { PluginBadges } from "unichat/__internal__/PluginsModal/PluginBadges";
+import { PluginSettings } from "unichat/__internal__/PluginsModal/PluginSettings";
 import type { PluginCommunityDisplay, PluginDisplay } from "unichat/__internal__/PluginsModal/utils/toPluginDisplays";
 import { LoggerFactory } from "unichat/logging/LoggerFactory";
 import { addonsService } from "unichat/services/addonsService";
@@ -54,6 +55,8 @@ export function PluginDetail({ plugin, installing, onInstall, onOpenFolder }: Pr
         plugin.variant !== "community" &&
         plugin.status != null &&
         [PluginStatus.ERROR, PluginStatus.INVALID].includes(plugin.status);
+
+    const hasSettings = plugin.variant !== "community" && plugin.hasSettings;
 
     const [detail, setDetail] = useState<CommunityPlugin | null>(null);
 
@@ -127,10 +130,16 @@ export function PluginDetail({ plugin, installing, onInstall, onOpenFolder }: Pr
             return (
                 <TabGroup>
                     <TabList>
+                        {hasSettings && <Tab>Settings</Tab>}
                         <Tab>Logs</Tab>
                     </TabList>
                     <ScrollableView>
                         <TabPanels>
+                            {hasSettings && (
+                                <TabPanel className="settings">
+                                    <PluginSettings pluginId={plugin.id} />
+                                </TabPanel>
+                            )}
                             <TabPanel className="logs">{renderLogs(plugin.messages)}</TabPanel>
                         </TabPanels>
                     </ScrollableView>
@@ -141,12 +150,18 @@ export function PluginDetail({ plugin, installing, onInstall, onOpenFolder }: Pr
         return (
             <TabGroup>
                 <TabList>
+                    {hasSettings && <Tab>Settings</Tab>}
                     <Tab>Readme</Tab>
                     <Tab>Versions ({releases.length})</Tab>
                     <Tab disabled={plugin.variant === "community" || plugin.status == null}>Logs</Tab>
                 </TabList>
                 <ScrollableView>
                     <TabPanels>
+                        {hasSettings && (
+                            <TabPanel className="settings">
+                                <PluginSettings pluginId={plugin.id} />
+                            </TabPanel>
+                        )}
                         <TabPanel>
                             <Markdown
                                 content={getDescription(detail)}
