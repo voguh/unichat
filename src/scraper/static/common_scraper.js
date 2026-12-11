@@ -207,6 +207,10 @@ if (window.fetch.__WRAPPED__ !== true) {
 /* ========================================================================== */
 
 async function uniChatPreInit() {
+    if (window.top !== window.self) {
+        return;
+    }
+
     try {
         uniChatLogger.info("UniChat scraper initializing...");
         const style = document.createElement("style");
