@@ -159,6 +159,7 @@ def fetch_crate_candidate(name: str, current: Version, quarantine: timedelta, al
     with urllib.request.urlopen(f"https://index.crates.io/{crate_index_path(name)}", timeout=30) as response:
         versions = [json.loads(line) for line in response.read().decode("utf-8").splitlines() if line.strip()]
 
+    is_current_yanked = any(version["yanked"] and version["vers"] == str(current) for version in versions)
     deadline = datetime.now(timezone.utc) - quarantine
     candidate = None
     for version in versions:
@@ -175,7 +176,7 @@ def fetch_crate_candidate(name: str, current: Version, quarantine: timedelta, al
         if max_version is not None and parsed > max_version:
             continue
 
-        if parsed > current and is_caret_compatible(current, parsed) and (candidate is None or parsed > candidate):
+        if (parsed > current or is_current_yanked) and is_caret_compatible(current, parsed) and (candidate is None or parsed > candidate):
             candidate = parsed
 
     return candidate
