@@ -30,6 +30,4 @@ runs:
     - name: Install dependencies
       working-directory: ${{ inputs.tauri-frontend-path }}
       shell: bash
-      run: |
-        pnpm config set --global auto-install-peers false
-        pnpm install --frozen-lockfile
+      run: pnpm install --frozen-lockfile
