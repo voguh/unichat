@@ -14,7 +14,7 @@ defaults:
 
 env:
   YQ_VERSION: v4.53.2
-  ZBELL_REGISTRY: https://zbell.voguh.me
+  NEXUS_REGISTRY: ${{ vars.NEXUS_REGISTRY }}
 
 jobs:
   prepare-release:
@@ -41,7 +41,6 @@ jobs:
     needs: [package]
     permissions:
       contents: write
-      id-token: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -97,21 +96,24 @@ jobs:
             gh release create "$VERSION" dist/* --draft
           fi
 
-      - name: Publish unichat-api to zBell
+      - name: Publish unichat-api to Nexus
+        env:
+          NEXUS_USERNAME: ${{ secrets.NEXUS_USERNAME }}
+          NEXUS_PASSWORD: ${{ secrets.NEXUS_PASSWORD }}
         run: |
           export VERSION="${{ github.ref_name }}"
           PACKAGE_NAME="$(jq -r '.name' unichat-api/package.json)"
-          if npm view "$PACKAGE_NAME@$VERSION" version --registry "$ZBELL_REGISTRY" > /dev/null 2>&1; then
-            echo "$PACKAGE_NAME@$VERSION is already published to zBell."
+          if npm view "$PACKAGE_NAME@$VERSION" version --registry "$NEXUS_REGISTRY" > /dev/null 2>&1; then
+            echo "$PACKAGE_NAME@$VERSION is already published to Nexus."
             exit 0
           fi
           NPM_TAG="latest"
           if [[ "$VERSION" == *"-"* || "$VERSION" == *"+"* ]]; then
             NPM_TAG="experimental"
           fi
-          TOKEN=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$ZBELL_REGISTRY" | jq -r .value)
-          echo "::add-mask::$TOKEN"
-          if ! npm publish "./dist/unichat-api-$VERSION.tgz" --registry "$ZBELL_REGISTRY" --tag "$NPM_TAG" "--${ZBELL_REGISTRY#*:}/:_authToken=$TOKEN" --logs-dir npm-logs; then
+          AUTH=$(printf '%s' "$NEXUS_USERNAME:$NEXUS_PASSWORD" | base64 -w0)
+          echo "::add-mask::$AUTH"
+          if ! npm publish "./dist/unichat-api-$VERSION.tgz" --registry "$NEXUS_REGISTRY" --tag "$NPM_TAG" "--${NEXUS_REGISTRY#*:}:_auth=$AUTH" --logs-dir npm-logs; then
             cat npm-logs/*.log
             exit 1
           fi

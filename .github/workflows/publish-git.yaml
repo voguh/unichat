@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 env:
-  ZBELL_REGISTRY: https://zbell.voguh.me
+  NEXUS_REGISTRY: ${{ vars.NEXUS_REGISTRY }}
 
 defaults:
   run:
@@ -20,7 +20,6 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: read
-      id-token: write
     steps:
       - name: Check branch
         run: |
@@ -39,8 +38,8 @@ jobs:
         run: |
           CARGO_PACKAGE_VERSION="$(cargo metadata --no-deps --format-version=1 | jq -r '.packages[0].version')"
           VERSION="${CARGO_PACKAGE_VERSION%%-*}-dev.$(date -u +%Y%m%d%H%M%S).g$(git rev-parse --short HEAD)"
-          if npm view "@voguh/unichat-api@$VERSION" version --registry "$ZBELL_REGISTRY" > /dev/null 2>&1; then
-            echo "Error: @voguh/unichat-api@$VERSION is already published to zBell."
+          if npm view "@voguh/unichat-api@$VERSION" version --registry "$NEXUS_REGISTRY" > /dev/null 2>&1; then
+            echo "Error: @voguh/unichat-api@$VERSION is already published to Nexus."
             exit 1
           fi
           echo "version=$VERSION" >> $GITHUB_OUTPUT
@@ -56,7 +55,7 @@ jobs:
       - name: Check unichat-api changes
         id: changes
         run: |
-          PUBLISHED_VERSION="$(npm view @voguh/unichat-api@git version --registry "$ZBELL_REGISTRY" 2>/dev/null || true)"
+          PUBLISHED_VERSION="$(npm view @voguh/unichat-api@git version --registry "$NEXUS_REGISTRY" 2>/dev/null || true)"
           PUBLISHED_SHA="${PUBLISHED_VERSION##*.g}"
           if [ -n "$PUBLISHED_VERSION" ] && git cat-file -e "$PUBLISHED_SHA^{commit}" 2>/dev/null && git diff --quiet "$PUBLISHED_SHA" HEAD -- unichat-api/; then
             echo "changed=false" >> $GITHUB_OUTPUT
@@ -68,12 +67,15 @@ jobs:
         if: steps.changes.outputs.changed == 'true'
         run: ./zztools/build-npm-package.py "${{ steps.version.outputs.version }}"
 
-      - name: Publish to zBell
+      - name: Publish to Nexus
         if: steps.changes.outputs.changed == 'true'
+        env:
+          NEXUS_USERNAME: ${{ secrets.NEXUS_USERNAME }}
+          NEXUS_PASSWORD: ${{ secrets.NEXUS_PASSWORD }}
         run: |
-          TOKEN=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$ZBELL_REGISTRY" | jq -r .value)
-          echo "::add-mask::$TOKEN"
-          if ! npm publish "./dist/unichat-api-${{ steps.version.outputs.version }}.tgz" --registry "$ZBELL_REGISTRY" --tag "git" "--${ZBELL_REGISTRY#*:}/:_authToken=$TOKEN" --logs-dir npm-logs; then
+          AUTH=$(printf '%s' "$NEXUS_USERNAME:$NEXUS_PASSWORD" | base64 -w0)
+          echo "::add-mask::$AUTH"
+          if ! npm publish "./dist/unichat-api-${{ steps.version.outputs.version }}.tgz" --registry "$NEXUS_REGISTRY" --tag "git" "--${NEXUS_REGISTRY#*:}:_auth=$AUTH" --logs-dir npm-logs; then
             cat npm-logs/*.log
             exit 1
           fi
