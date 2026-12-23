@@ -10,7 +10,7 @@
 
 const path = require("node:path");
 
-const { RsdoctorRspackPlugin } = require("@rsdoctor/rspack-plugin");
+const { RsdoctorRspackPlugin } = require("@rsdoctor/core");
 const { CopyRspackPlugin, HtmlRspackPlugin, SourceMapDevToolPlugin } = require("@rspack/core");
 const { glob } = require("glob");
 
