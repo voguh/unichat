@@ -4,6 +4,10 @@
 # https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
 
 version: 2
+registries:
+  nexus:
+    type: "npm-registry"
+    url: "https://nexus.voguh.me/repository/npm-hosted/"
 updates:
   - package-ecosystem: "github-actions"
     directories:
@@ -38,6 +42,7 @@ updates:
 
   - package-ecosystem: "npm"
     directory: "/webapp"
+    registries: ["nexus"]
     schedule:
       interval: "weekly"
     cooldown:
