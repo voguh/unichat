@@ -43,7 +43,7 @@ tauri-plugin-store = "=2.5.1"
 tokio = { version = "=1.54.2", features = ["full"] }
 ureq = { version = "=3.6.0", default-features = false, features = ["json", "native-tls"] }
 url = { version = "=2.5.9", features = ["serde"] }
-zip = "=9.9.0"
+zip = "=9.10.0"
 
 [lints.clippy]
 collapsible_else_if = "allow"
