@@ -12,8 +12,10 @@ use anyhow::Error;
 
 use crate::events::UniChatEvent;
 use crate::twitch::irc::IRCMessage;
+use crate::twitch::mapper::get_tag;
 
 mod cheer;
+mod livepix;
 mod message;
 
 /* ========================================================================== */
@@ -21,9 +23,10 @@ mod message;
 pub fn parse(channel: String, text: String, message: &IRCMessage) -> Result<Option<UniChatEvent>, Error> {
     let tags = &message.tags;
 
-    if tags.contains_key("bits") {
+    let is_local = get_tag(tags, "source-room-id").is_none_or(|source| get_tag(tags, "room-id") == Some(source));
+    if is_local && tags.contains_key("bits") {
         return cheer::parse(channel, text, message, tags);
     }
 
-    return message::parse(channel, text, message, tags);
+    return message::parse(channel, text, message, tags, is_local);
 }

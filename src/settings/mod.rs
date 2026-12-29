@@ -53,6 +53,7 @@ const SETTINGS_OPEN_TO_LAN_KEY: &str = "settings:open-to-lan";
 const SETTINGS_LOG_SCRAPER_EVENTS_KEY: &str = "settings:log-scraper-events";
 const SETTINGS_OPEN_SCRAPER_WEBVIEW_KEY: &str = "settings:open-scraper-webview";
 pub const SETTINGS_CURRENCY_TARGET_KEY: &str = "settings:currency-target";
+const SETTINGS_TWITCH_LIVEPIX_DONATE_KEY: &str = "settings:twitch-livepix-donate";
 
 fn store_mount_scraper_key(scraper_id: &str, key: &str) -> String {
     return format!("scraper:{}:{}", scraper_id, key);
@@ -160,6 +161,14 @@ pub fn set_currency_target(value: &str) {
     set_value(SETTINGS_CURRENCY_TARGET_KEY, value);
 }
 
+pub fn get_twitch_livepix_donate() -> bool {
+    return get_value(SETTINGS_TWITCH_LIVEPIX_DONATE_KEY).unwrap_or(false);
+}
+
+pub fn set_twitch_livepix_donate(value: bool) {
+    set_value(SETTINGS_TWITCH_LIVEPIX_DONATE_KEY, value);
+}
+
 pub fn get_scraper_events_log_level() -> SettingLogEventLevel {
     if is_dev() {
         return SettingLogEventLevel::AllEvents;
@@ -191,6 +200,7 @@ pub fn get_by_key(key: &str) -> Result<Value, Error> {
         SETTINGS_LOG_SCRAPER_EVENTS_KEY => Ok(json!(get_log_scraper_events())),
         SETTINGS_OPEN_SCRAPER_WEBVIEW_KEY => Ok(json!(get_open_scraper_webview())),
         SETTINGS_CURRENCY_TARGET_KEY => Ok(json!(get_currency_target())),
+        SETTINGS_TWITCH_LIVEPIX_DONATE_KEY => Ok(json!(get_twitch_livepix_donate())),
         _ => Err(anyhow!("Unknown setting '{}'", key))
     };
 }
@@ -224,6 +234,10 @@ pub fn set_by_key(key: &str, value: &Value) -> Result<(), Error> {
         SETTINGS_CURRENCY_TARGET_KEY => {
             let value: String = Deserialize::deserialize(value)?;
             set_currency_target(&value);
+        }
+        SETTINGS_TWITCH_LIVEPIX_DONATE_KEY => {
+            let value: bool = Deserialize::deserialize(value)?;
+            set_twitch_livepix_donate(value);
         }
         _ => {
             return Err(anyhow!("Unknown setting '{}'", key));

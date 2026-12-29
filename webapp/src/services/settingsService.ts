@@ -21,6 +21,7 @@ export enum UniChatSettingsKeys {
     DEFAULT_PREVIEW_WIDGET = "default-preview-widget",
     OPEN_TO_LAN = "open-to-lan",
     CURRENCY_TARGET = "currency-target",
+    TWITCH_LIVEPIX_DONATE = "twitch-livepix-donate",
 
     /* ==== Developers settings ============================================= */
     LOG_SCRAPER_EVENTS = "log-scraper-events",
@@ -36,6 +37,7 @@ export interface UniChatSettings {
     [UniChatSettingsKeys.DEFAULT_PREVIEW_WIDGET]: string;
     [UniChatSettingsKeys.OPEN_TO_LAN]: boolean;
     [UniChatSettingsKeys.CURRENCY_TARGET]: string;
+    [UniChatSettingsKeys.TWITCH_LIVEPIX_DONATE]: boolean;
 
     /* ==== Developers settings ============================================= */
     [UniChatSettingsKeys.LOG_SCRAPER_EVENTS]: ScraperEventsLogLevel;

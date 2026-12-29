@@ -209,6 +209,16 @@ static MIGRATIONS: LazyLock<Vec<Migration>> = LazyLock::new(|| {
 
             return Ok(());
         }),
+        Box::new(|store| {
+            let twitch_livepix_donate_key = "settings:twitch-livepix-donate";
+            if store.get(twitch_livepix_donate_key).is_none() {
+                log::info!("Setting default value for '{}' setting", twitch_livepix_donate_key);
+                let raw_value = serde_json::json!(false);
+                store.set(twitch_livepix_donate_key, raw_value);
+            }
+
+            return Ok(());
+        }),
     ];
 });
 

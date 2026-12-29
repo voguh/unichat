@@ -18,9 +18,11 @@ use crate::events::UniChatEmote;
 use crate::events::UniChatEvent;
 use crate::events::UniChatMessageEventPayload;
 use crate::events::UniChatPlatform;
+use crate::settings;
 use crate::twitch::irc::IRCMessage;
 use crate::twitch::mapper::get_tag;
 use crate::twitch::mapper::handle_redemption_message_event;
+use crate::twitch::mapper::privmsg::livepix;
 use crate::twitch::mapper::require_tag;
 use crate::twitch::mapper::structs::author::parse_author_badges;
 use crate::twitch::mapper::structs::author::parse_author_color;
@@ -37,7 +39,8 @@ pub fn parse(
     channel: String,
     text: String,
     message: &IRCMessage,
-    tags: &HashMap<String, Option<String>>
+    tags: &HashMap<String, Option<String>>,
+    is_local: bool
 ) -> Result<Option<UniChatEvent>, Error> {
     let room_id = require_tag(tags, "room-id")?;
     let author_id = require_tag(tags, "user-id")?;
@@ -88,12 +91,16 @@ pub fn parse(
         timestamp: timestamp_usec
     };
 
-    if let Some(reward_id) = get_tag(tags, "custom-reward-id") {
+    if let Some(reward_id) = get_tag(tags, "custom-reward-id").filter(|_| is_local) {
         if let Some(redemption_payload) = handle_redemption_message_event(&reward_id, event_payload) {
             let event = UniChatEvent::Redemption(redemption_payload);
 
             return Ok(Some(event));
         }
+    } else if event_payload.author_id == livepix::LIVEPIX_USER_ID && is_local && settings::get_twitch_livepix_donate() {
+        let event = livepix::parse(event_payload);
+
+        return Ok(Some(event));
     } else {
         let event = UniChatEvent::Message(event_payload);
 

@@ -41,6 +41,7 @@ export function GeneralSettingsTab({ onClose }: Props): PReact.ComponentChildren
     const selectRef = useRef<HTMLSelectElement>(null);
     const openToLanRef = useRef<HTMLInputElement>(null);
     const currencyRef = useRef<HTMLSelectElement>(null);
+    const livepixDonateRef = useRef<HTMLInputElement>(null);
 
     const [settingsRequiresRestart, setSettingsRequiresRestart] = useStorage(StorageKeys.SETTINGS_REQUIRES_RESTART);
 
@@ -61,6 +62,12 @@ export function GeneralSettingsTab({ onClose }: Props): PReact.ComponentChildren
         if (currencyRef.current != null) {
             const value = currencyRef.current.value;
             settingsCopy[UniChatSettingsKeys.CURRENCY_TARGET] = value;
+        }
+
+        if (livepixDonateRef.current != null) {
+            const checked = livepixDonateRef.current.checked;
+
+            settingsCopy[UniChatSettingsKeys.TWITCH_LIVEPIX_DONATE] = checked;
         }
 
         await settingsService.setItems(settingsCopy);
@@ -100,6 +107,10 @@ export function GeneralSettingsTab({ onClose }: Props): PReact.ComponentChildren
             currencyRef.current.addEventListener("change", changeDirty);
         }
 
+        if (livepixDonateRef.current) {
+            livepixDonateRef.current.addEventListener("change", changeDirty);
+        }
+
         return () => {
             if (selectRef.current) {
                 selectRef.current.removeEventListener("change", changeDirty);
@@ -112,6 +123,10 @@ export function GeneralSettingsTab({ onClose }: Props): PReact.ComponentChildren
             if (currencyRef.current) {
                 currencyRef.current.removeEventListener("change", changeDirty);
             }
+
+            if (livepixDonateRef.current) {
+                livepixDonateRef.current.removeEventListener("change", changeDirty);
+            }
         };
     }, [initialSettings]);
 
@@ -120,7 +135,8 @@ export function GeneralSettingsTab({ onClose }: Props): PReact.ComponentChildren
             const settings = await settingsService.getItems([
                 UniChatSettingsKeys.DEFAULT_PREVIEW_WIDGET,
                 UniChatSettingsKeys.OPEN_TO_LAN,
-                UniChatSettingsKeys.CURRENCY_TARGET
+                UniChatSettingsKeys.CURRENCY_TARGET,
+                UniChatSettingsKeys.TWITCH_LIVEPIX_DONATE
             ]);
 
             setInitialSettings(settings);
@@ -169,6 +185,13 @@ export function GeneralSettingsTab({ onClose }: Props): PReact.ComponentChildren
                         </a>
                     </small>
                 </div>
+
+                <Switch
+                    defaultChecked={initialSettings[UniChatSettingsKeys.TWITCH_LIVEPIX_DONATE] ?? false}
+                    ref={livepixDonateRef}
+                    label="LivePix donations"
+                    description="Show LivePix chat messages on Twitch as donations"
+                />
 
                 <hr />
 
