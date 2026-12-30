@@ -185,6 +185,8 @@ impl UniChatScraper for YouTubeUniChatScraper {
             video_id = Some(url);
         }
 
+        video_id = video_id.and_then(|video_id| video_id.split(['?', '#']).next());
+
         if let Some(video_id) = video_id.filter(|video_id| is_valid_video_id(video_id)) {
             let formatted_url = format!("https://www.youtube.com/live_chat?v={}", video_id);
             return Ok(formatted_url);

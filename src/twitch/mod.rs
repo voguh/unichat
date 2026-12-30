@@ -260,6 +260,8 @@ impl UniChatScraper for TwitchUniChatScraper {
             channel_name = Some(url);
         }
 
+        let channel_name = channel_name.and_then(|channel_name| channel_name.split(['?', '#']).next());
+
         if let Some(channel_name) = channel_name.filter(|channel_name| is_valid_channel_name(channel_name)) {
             let formatted_url = format!("https://www.twitch.tv/popout/{}/chat", channel_name);
             return Ok(formatted_url);
