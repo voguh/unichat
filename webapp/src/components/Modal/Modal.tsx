@@ -35,8 +35,6 @@ export interface ModalProps
     size?: Exclude<DialogPanelSize, "fullscreen">;
     fullscreen?: boolean;
 
-    backdrop?: boolean;
-
     title?: PReact.ComponentChildren;
     actions?: PReact.ComponentChildren;
     withCloseButton?: boolean;
@@ -48,8 +46,6 @@ export function Modal({
 
     size = "md",
     fullscreen = false,
-
-    backdrop = true,
 
     title,
     actions,
@@ -64,7 +60,7 @@ export function Modal({
     return (
         <ModalContext.Provider value={{ onClose: onHide, sharedStore, setSharedStore }}>
             <Dialog open={show} onClose={onHide} closeOnInteractOutside={false}>
-                {backdrop && <DialogBackdrop />}
+                <DialogBackdrop />
                 <DialogPanel {...rest} size={fullscreen ? "fullscreen" : size} className={clsx(styles.root, className)}>
                     {(title != null || actions != null || withCloseButton) && (
                         <DialogHeader>

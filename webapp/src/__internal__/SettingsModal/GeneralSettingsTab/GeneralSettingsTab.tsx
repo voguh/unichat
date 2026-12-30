@@ -186,16 +186,18 @@ export function GeneralSettingsTab({ onClose }: Props): PReact.ComponentChildren
                     </small>
                 </div>
 
-                <Switch
-                    defaultChecked={initialSettings[UniChatSettingsKeys.TWITCH_LIVEPIX_DONATE] ?? false}
-                    ref={livepixDonateRef}
-                    label="LivePix donations"
-                    description="Show LivePix chat messages on Twitch as donations"
-                />
+                <div data-tour="livepix-donations">
+                    <Switch
+                        defaultChecked={initialSettings[UniChatSettingsKeys.TWITCH_LIVEPIX_DONATE] ?? false}
+                        ref={livepixDonateRef}
+                        label="LivePix donations"
+                        description="Show LivePix chat messages on Twitch as donations"
+                    />
+                </div>
 
                 <hr />
 
-                <div>
+                <div data-tour="open-to-lan">
                     <Switch
                         defaultChecked={initialSettings[UniChatSettingsKeys.OPEN_TO_LAN] ?? false}
                         ref={openToLanRef}

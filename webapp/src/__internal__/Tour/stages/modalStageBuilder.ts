@@ -16,12 +16,8 @@ import { modalService } from "unichat/services/modalService";
 export function modalStageBuilder(title: string, subTitle: ComponentChildren): TourBuilder {
     return async (container) => {
         container.innerHTML = "";
-        const overlay = document.createElement("div");
-        overlay.classList.add("tour-backdrop");
-        container.appendChild(overlay);
 
         const modalId = modalService.openModal({
-            backdrop: false,
             withCloseButton: false,
             title: title,
             children: subTitle

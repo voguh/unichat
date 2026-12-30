@@ -9,6 +9,7 @@
  ******************************************************************************/
 
 import type * as PReact from "preact";
+import { createPortal } from "preact/compat";
 import { useEffect, useRef, useState } from "preact/hooks";
 
 import { openUrl } from "@tauri-apps/plugin-opener";
@@ -17,6 +18,7 @@ import { Button } from "@voguh/unichat-ui/Button";
 import { LoggerFactory } from "unichat/logging/LoggerFactory";
 import { commandService } from "unichat/services/commandService";
 import { type EventEmitterEvents, eventEmitter } from "unichat/services/eventEmitter";
+import { StorageKeys, storageService } from "unichat/services/storageService";
 
 import { dashboardStageBuilder } from "./stages/dashboardStageBuilder";
 import { modalStageBuilder } from "./stages/modalStageBuilder";
@@ -74,14 +76,19 @@ const steps: TourStep[] = [
     },
     {
         id: "8df4d19e-ef74-4578-8cd2-895bb55eefaf",
-        builder: dashboardStageBuilder("preview-open-in-browser", "Open preview in browser", null, "bottom")
+        builder: dashboardStageBuilder(
+            "preview-open-in-browser",
+            "Open preview in browser",
+            "Opens the widget in your browser. With Open to LAN on, shows a QR code for other devices.",
+            "bottom"
+        )
     },
     {
         id: "908b35ad-0127-49af-b37a-d3ec625f1d0e",
         builder: dashboardStageBuilder(
             "youtube-chat--url-input",
             "YouTube Chat URL",
-            "You can also paste normal video, shorts or live urls or direct video id.",
+            "Paste a video, shorts or live URL, or the video id, then click Start.",
             "bottom"
         )
     },
@@ -90,7 +97,7 @@ const steps: TourStep[] = [
         builder: dashboardStageBuilder(
             "twitch-chat--url-input",
             "Twitch Chat URL",
-            "You can also paste normal Twitch url or direct channel name.",
+            "Paste the channel URL or name, then click Start.",
             "top"
         )
     },
@@ -118,7 +125,7 @@ const steps: TourStep[] = [
         builder: dashboardStageBuilder(
             "tab-widgetEditor-toggle",
             "Widget Editor",
-            "Here you can edit your created/downloaded widgets (System widgets aren't editable).",
+            "Change the fields of your widgets and test them with emulated events. System widgets can't be edited.",
             "right"
         )
     },
@@ -132,11 +139,11 @@ const steps: TourStep[] = [
         )
     },
     {
-        id: "e2961d69-f7c0-4c2f-a340-04339e3d75eb",
+        id: "c4e7f515-6189-4b88-acca-b38bead96b4d",
         builder: widgetEditorStageBuilder(
             "widget-editor-emulator-events-dispatcher",
             "Emulator Events Dispatcher",
-            "Here you can emit events to test your widget's event handling functionality.",
+            "Use Custom event to fill in the details yourself.",
             "left"
         )
     },
@@ -145,7 +152,7 @@ const steps: TourStep[] = [
         builder: widgetEditorStageBuilder(
             "widget-editor-emulator-target-selector",
             "Emulator Target",
-            "Here you can select if emulated events should be dispatched to all widgets or only to the current widget.",
+            "Emulator Only sends events to this preview. Global sends them to all open widgets, including OBS.",
             "top"
         )
     },
@@ -164,27 +171,30 @@ const steps: TourStep[] = [
         builder: settingsModalStageBuilder(
             "currency-target",
             "Donation target currency",
-            "Converts donation amounts to the currency you pick.",
+            "Applies to YouTube Super Chats, Super Stickers and LivePix donations.",
             "bottom"
         )
     },
     {
-        id: "d4ea3587-6b7d-4ae9-9717-53c7253037aa",
+        id: "be133fc2-fda1-4237-bc5b-b6a0f183a7dd",
+        builder: settingsModalStageBuilder("livepix-donations", "LivePix donations", null, "bottom")
+    },
+    {
+        id: "cbcd896e-6e40-44c4-a42b-77336d9ff99b",
+        builder: settingsModalStageBuilder("open-to-lan", "Open to LAN", null, "top")
+    },
+    {
+        id: "56d9cd84-2a4e-4a98-a29b-6f7dea03df3f",
         builder: stageBuilder(
             "plugins-modal-toggle",
             "Plugins",
-            "Here you can see all installed plugins and view more information about them.",
+            "Install and update community plugins, change their settings and check their logs. New plugins load after a restart.",
             "top"
         )
     },
     {
         id: "b567c4dc-054a-4ec8-98b8-1e886dcce93a",
-        builder: stageBuilder(
-            "widgets-modal-toggle",
-            "Widgets",
-            "Here you can see all installed widgets and open in browser or reveal in folder (user widgets only).",
-            "top"
-        )
+        builder: stageBuilder("widgets-modal-toggle", "Widgets", "Install and update community widgets.", "top")
     }
 ];
 
@@ -195,8 +205,13 @@ export function Tour(_props: Props): PReact.ComponentChildren {
     const [stepCleanupCallback, setStepCleanupCallback] = useState<(() => void) | null>(null);
 
     const svgRef = useRef<HTMLDivElement>(null);
+    const buildingRef = useRef(false);
 
     async function endTour(): Promise<void> {
+        if (buildingRef.current) {
+            return;
+        }
+
         try {
             if (stepCleanupCallback != null) {
                 stepCleanupCallback();
@@ -216,6 +231,10 @@ export function Tour(_props: Props): PReact.ComponentChildren {
     }
 
     function previousStage(): void {
+        if (buildingRef.current) {
+            return;
+        }
+
         if (currentStep > 0) {
             try {
                 if (stepCleanupCallback != null) {
@@ -230,6 +249,10 @@ export function Tour(_props: Props): PReact.ComponentChildren {
     }
 
     async function nextStage(): Promise<void> {
+        if (buildingRef.current) {
+            return;
+        }
+
         if (currentStep < stepsToRun.length - 1) {
             try {
                 if (stepCleanupCallback != null) {
@@ -248,7 +271,10 @@ export function Tour(_props: Props): PReact.ComponentChildren {
             if (currentStep > -1 && currentStep < stepsToRun.length) {
                 const step = stepsToRun[currentStep];
 
-                const cb = await step.builder(svgRef.current);
+                buildingRef.current = true;
+                const cb = await step.builder(svgRef.current).finally(() => {
+                    buildingRef.current = false;
+                });
                 if (typeof cb === "function") {
                     setStepCleanupCallback(() => cb);
                 }
@@ -266,6 +292,10 @@ export function Tour(_props: Props): PReact.ComponentChildren {
             if (!completedSteps.includes(step.id) && (replaces == null || completedSteps.includes(replaces))) {
                 stepsToRun.push(step);
             }
+        }
+
+        if (stepsToRun.length > 0) {
+            storageService.set(StorageKeys.SHOW_WIDGET_PREVIEW, true);
         }
 
         setStepsToRun(stepsToRun);
@@ -300,7 +330,7 @@ export function Tour(_props: Props): PReact.ComponentChildren {
         };
     }, []);
 
-    return (
+    return createPortal(
         <div className={styles.root} data-hidden={currentStep === -1}>
             <div className="stage" ref={svgRef}></div>
             <div className="actions">
@@ -326,6 +356,7 @@ export function Tour(_props: Props): PReact.ComponentChildren {
                     Skip Tour
                 </Button>
             )}
-        </div>
+        </div>,
+        document.body
     );
 }

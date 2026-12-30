@@ -24,6 +24,7 @@ export function settingsModalStageBuilder(
     const builder = stageBuilder(selector, title, subTitle, placement);
 
     return async (container) => {
+        await new Promise((resolve) => setTimeout(resolve, 50));
         if (document.querySelector("[data-tour='settings-modal']") == null) {
             const toggle = document.querySelector<HTMLButtonElement>("[data-tour='settings-modal-toggle']");
             if (toggle != null) {
@@ -45,6 +46,7 @@ export function settingsModalStageBuilder(
             const closeSelector = "[data-tour='settings-modal'] [aria-label='Close']";
             const close = document.querySelector<HTMLButtonElement>(closeSelector);
             if (close != null) {
+                close.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
                 close.click();
             }
         };
