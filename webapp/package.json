@@ -31,7 +31,7 @@
         "@types/node": "26.6.12",
         "@voguh/unichat-api": "file:../unichat-api",
         "cross-env": "10.1.0",
-        "glob": "14.0.9",
+        "glob": "15.0.10",
         "postcss": "8.5.35",
         "postcss-loader": "8.2.2",
         "react": "npm:@preact/compat@18.3.2",
