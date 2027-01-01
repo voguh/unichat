@@ -24,11 +24,6 @@ ignoreUntil = 2027-01-02
 reason = "minimatch 11.0.25 fixes it but is in the 7-day release quarantine until 2027-01-01"
 
 [[IgnoredVulns]]
-id = "GHSA-69rp-mmxg-f33g"
-ignoreUntil = 2027-01-02
-reason = "minimatch 11.0.23 fixes it but is in the 7-day release quarantine until 2027-01-01"
-
-[[IgnoredVulns]]
 id = "GHSA-w4g8-mp59-hhc3"
 ignoreUntil = 2027-01-02
 reason = "glob 15.0.14 fixes it but is in the 7-day release quarantine until 2027-01-01"
@@ -42,3 +37,8 @@ reason = "zbus 5.19.1 fixes it but is in the 7-day release quarantine until 2027
 id = "RUSTSEC-2026-0740"
 ignoreUntil = 2027-01-06
 reason = "zbus 5.19.2 fixes it but is in the 7-day release quarantine until 2027-01-05"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0752"
+ignoreUntil = 2027-01-08
+reason = "zbus 5.19.3 fixes it but is in the 7-day release quarantine until 2027-01-07"
