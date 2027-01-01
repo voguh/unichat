@@ -1,5 +1,5 @@
 /*!******************************************************************************
- * Copyright (c) 2025-2026 Voguh
+ * Copyright (c) 2025-2027 Voguh
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -172,7 +172,8 @@ fn on_page_load(webview: WebviewWindow<Wry>, payload: PageLoadPayload<'_>) {
         return;
     }
 
-    log::warn!(target: &format!("scraper:{}", scraper_id), "Blocked navigation attempt: {}", payload.url());
+    let host = payload.url().host_str().unwrap_or_default();
+    log::warn!(target: &format!("scraper:{}", scraper_id), "Blocked navigation attempt to host '{}'", host);
 
     let scraper = get_scraper(scraper_id).expect("Scraper webview without a registered scraper");
     let event = ScraperStatusEvent {

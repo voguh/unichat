@@ -1,5 +1,5 @@
 /*!******************************************************************************
- * Copyright (c) 2025-2026 Voguh
+ * Copyright (c) 2025-2027 Voguh
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -26,7 +26,8 @@ fn shutdown(app: &tauri::AppHandle, exit_code: i32) {
     }
 
     for (key, window) in app.webview_windows() {
-        if key != main_window::MAIN_WINDOW_LABEL {
+        // Destroying the last window exits the event loop with 0, before `app.exit` is processed.
+        if key != main_window::MAIN_WINDOW_LABEL && key != error_window::ERROR_WINDOW_LABEL {
             if let Err(err) = window.destroy() {
                 log::error!("Failed to destroy window '{}': {:#?}", key, err);
             }
@@ -45,8 +46,6 @@ pub fn on_window_event(window: &tauri::Window, event: &tauri::WindowEvent) {
 
         if label == main_window::MAIN_WINDOW_LABEL {
             shutdown(app, 0);
-        } else if label == error_window::ERROR_WINDOW_LABEL {
-            shutdown(app, 1);
         } else if label == splash_window::SPLASH_WINDOW_LABEL {
             let has_main_window = app.get_webview_window(main_window::MAIN_WINDOW_LABEL).is_some();
             let has_error_window = app.get_webview_window(error_window::ERROR_WINDOW_LABEL).is_some();
@@ -55,7 +54,10 @@ pub fn on_window_event(window: &tauri::Window, event: &tauri::WindowEvent) {
             }
         }
     } else if let tauri::WindowEvent::CloseRequested { api, .. } = event {
-        if label.ends_with("-chat") || label == custom_event_window::CUSTOM_EVENT_WINDOW_LABEL {
+        if label == error_window::ERROR_WINDOW_LABEL {
+            api.prevent_close();
+            shutdown(app, 1);
+        } else if label.ends_with("-chat") || label == custom_event_window::CUSTOM_EVENT_WINDOW_LABEL {
             api.prevent_close();
 
             if let Err(err) = window.hide() {

@@ -1,5 +1,5 @@
 /*!******************************************************************************
- * Copyright (c) 2024-2026 Voguh
+ * Copyright (c) 2024-2027 Voguh
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -46,11 +46,16 @@ fn generate_resources(target_gen_dir: &Path) -> Result<(), Box<dyn std::error::E
     let (license_name, license_url) = get_license_info(license_code)?;
     let icon_path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("icons/icon.png");
     let licenses_path = target_gen_dir.join("third_party_licenses.json");
+    let tauri_config_path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tauri.conf.json");
+    let tauri_config_json = fs::read_to_string(tauri_config_path)?;
+    let tauri_config: serde_json::Value = serde_json::from_str(&tauri_config_json)?;
+    let identifier = tauri_config["identifier"].as_str().ok_or("Missing identifier in tauri.conf.json")?;
 
     #[rustfmt::skip]
     let metadata = format!(r#"
         pub const UNICHAT_DISPLAY_NAME: &str = "{display_name}";
         pub const UNICHAT_NAME: &str = "{name}";
+        pub const UNICHAT_IDENTIFIER: &str = "{identifier}";
         pub static UNICHAT_VERSION: std::sync::LazyLock<crate::utils::semver::Version> = std::sync::LazyLock::new(|| {{
             return crate::utils::semver::Version::parse("{version}").expect("UNICHAT_VERSION is not a valid version");
         }});
@@ -251,6 +256,7 @@ fn generate_third_party_licenses(target_gen_dir: &Path) -> Result<(), Box<dyn st
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=Cargo.toml");
+    println!("cargo:rerun-if-changed=tauri.conf.json");
     println!("cargo:rerun-if-changed=webapp/package.json");
     let root_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let target_gen_dir = root_dir.join("target").join("gen");

@@ -1,5 +1,5 @@
 /*!******************************************************************************
- * Copyright (c) 2024-2026 Voguh
+ * Copyright (c) 2024-2027 Voguh
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -13,11 +13,14 @@
 
 use std::env;
 use std::fs;
+use std::panic;
+use std::process;
 use std::sync::OnceLock;
 use std::thread;
 use std::time::Instant;
 
 use anyhow::Error;
+use anyhow::anyhow;
 use tauri::Listener;
 
 use crate::utils::paths;
@@ -30,6 +33,7 @@ mod api;
 mod axum;
 mod cache;
 mod commands;
+mod crash;
 mod currency;
 mod events;
 mod plugins;
@@ -59,7 +63,13 @@ fn start_startup() {
     // Runs off the event loop thread, otherwise the splash screen would freeze instead of showing
     // the progress it is being fed.
     thread::spawn(|| {
-        if let Err(err) = run_startup() {
+        let result = panic::catch_unwind(run_startup).unwrap_or_else(|payload| {
+            let text = payload.downcast_ref::<String>().map(String::as_str);
+            let message = text.or_else(|| payload.downcast_ref::<&str>().copied());
+            return Err(anyhow!("{}", message.unwrap_or("Unknown panic")));
+        });
+
+        if let Err(err) = result {
             log::error!("An error occurred on startup process: {:#?}", err);
             wm::error_window::open(&err);
         }
@@ -176,6 +186,12 @@ fn parse_log_level(raw: &str) -> log::LevelFilter {
 }
 
 fn main() {
+    if let Some(exit_code) = crash::supervise() {
+        process::exit(exit_code);
+    }
+
+    crash::install_panic_hook();
+
     let log_level: log::LevelFilter;
     if let Ok(log_level_raw) = env::var("UNICHAT_LOG_LEVEL") {
         log_level = parse_log_level(&log_level_raw);

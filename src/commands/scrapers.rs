@@ -1,5 +1,5 @@
 /*!******************************************************************************
- * Copyright (c) 2025-2026 Voguh
+ * Copyright (c) 2025-2027 Voguh
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -81,8 +81,8 @@ pub async fn get_scrapers<R: Runtime>(_app: AppHandle<R>) -> Result<Vec<Value>, 
 pub async fn start_scraper<R: Runtime>(_app: AppHandle<R>, scraper_id: &str, url: &str) -> Result<(), String> {
     ensure_scraper_id(scraper_id)?;
 
-    log::info!("Starting scraper '{}' with URL '{}'", scraper_id, url);
     let parsed_url = decode_url(url).map_err(|e| format!("An error occurred on decode scraper URL: {:#?}", e))?;
+    log::info!("Starting scraper '{}' on host '{}'", scraper_id, parsed_url.host_str().unwrap_or_default());
 
     return scraper::start_scraper(scraper_id, parsed_url).map_err(|e| format!("Failed to start scraper: {:#?}", e));
 }

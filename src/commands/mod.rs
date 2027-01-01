@@ -1,5 +1,5 @@
 /*!******************************************************************************
- * Copyright (c) 2024-2026 Voguh
+ * Copyright (c) 2024-2027 Voguh
  *
  * This program and the accompanying materials are made
  * available under the terms of the Eclipse Public License 2.0
@@ -16,6 +16,7 @@ use tauri::Runtime;
 use crate::THIRD_PARTY_LICENSES;
 use crate::api;
 use crate::api::UniChatReleaseInfo;
+use crate::crash;
 use crate::events;
 use crate::events::UniChatClearEventPayload;
 use crate::events::UniChatEvent;
@@ -121,7 +122,12 @@ pub async fn get_third_party_licenses<R: Runtime>(_app: AppHandle<R>) -> Result<
 #[tauri::command]
 pub async fn restart_app<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
     flush_userstore().map_err(|e| format!("Failed to flush userstore to disk: {:#?}", e))?;
-    app.request_restart();
+    // Tauri's restart keeps the arguments, so the new process would think it is supervised.
+    if crash::is_supervised() {
+        app.exit(crash::RESTART_EXIT_CODE);
+    } else {
+        app.request_restart();
+    }
 
     return Ok(());
 }

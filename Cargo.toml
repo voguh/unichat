@@ -22,6 +22,7 @@ tauri-build = { version = "=2.8.1", features = [] }
 anyhow = { version = "=1.0.105", features = ["backtrace"] }
 axum = { version = "=0.8.9", features = ["ws"] }
 base64 = "=0.23.1"
+dirs = "=7.0.0"
 futures = "=0.3.34"
 if-addrs = "=0.15.0"
 infer = "=0.22.0"
