@@ -109,7 +109,7 @@ export function ScraperCard(props: Props): PReact.ComponentChildren {
                 const scraperStoredUrl = await commandService.getScraperStoredUrl(scraper.id);
                 const scraperWebviewUrl = await commandService.getScraperWebviewUrl(scraper.id);
 
-                if (scraperWebviewUrl === scraperStoredUrl) {
+                if (scraperWebviewUrl != null) {
                     setScraperIsRunning(true);
                 }
 
