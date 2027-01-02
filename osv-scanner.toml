@@ -19,16 +19,6 @@ ignoreUntil = 2027-01-24
 reason = "uuid 8 is pinned by @ngneat/falso; the bug affects only v3/v5/v6 with a caller-provided buffer"
 
 [[IgnoredVulns]]
-id = "GHSA-p9q2-3w37-w9wr"
-ignoreUntil = 2027-01-02
-reason = "minimatch 11.0.25 fixes it but is in the 7-day release quarantine until 2027-01-01"
-
-[[IgnoredVulns]]
-id = "GHSA-w4g8-mp59-hhc3"
-ignoreUntil = 2027-01-02
-reason = "glob 15.0.14 fixes it but is in the 7-day release quarantine until 2027-01-01"
-
-[[IgnoredVulns]]
 id = "RUSTSEC-2026-0724"
 ignoreUntil = 2027-01-05
 reason = "zbus 5.19.1 fixes it but is in the 7-day release quarantine until 2027-01-04"
