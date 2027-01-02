@@ -83,25 +83,25 @@ function enrichMessage(text, data) {
 
         if (rawKey === "tier") {
             const tierName = parseTierName(data.platform, value);
-            enrichedText = enrichedText.replaceAll(key, tierName);
-            enrichedText = enrichedText.replaceAll(snakeKey, tierName);
+            enrichedText = enrichedText.replaceAll(key, () => tierName);
+            enrichedText = enrichedText.replaceAll(snakeKey, () => tierName);
         } else if (rawKey === "platform") {
-            enrichedText = enrichedText.replaceAll(key, value);
-            enrichedText = enrichedText.replaceAll(snakeKey, value);
+            enrichedText = enrichedText.replaceAll(key, () => value);
+            enrichedText = enrichedText.replaceAll(snakeKey, () => value);
         } else if (rawKey === "viewerCount") {
             const viewerCount = value > 1 ? value : RAID_VIEWERS_DEFAULT_TEXT;
-            enrichedText = enrichedText.replaceAll(key, viewerCount);
-            enrichedText = enrichedText.replaceAll(snakeKey, viewerCount);
+            enrichedText = enrichedText.replaceAll(key, () => viewerCount);
+            enrichedText = enrichedText.replaceAll(snakeKey, () => viewerCount);
         } else if (rawKey === "messageText") {
-            enrichedText = enrichedText.replaceAll(key, buildMessage(value, data.emotes));
-            enrichedText = enrichedText.replaceAll(snakeKey, buildMessage(value, data.emotes));
+            enrichedText = enrichedText.replaceAll(key, () => buildMessage(value, data.emotes));
+            enrichedText = enrichedText.replaceAll(snakeKey, () => buildMessage(value, data.emotes));
         } else if (rawKey === "authorBadges") {
-            enrichedText = enrichedText.replaceAll(key, buildBadges(value));
-            enrichedText = enrichedText.replaceAll(snakeKey, buildBadges(value));
+            enrichedText = enrichedText.replaceAll(key, () => buildBadges(value));
+            enrichedText = enrichedText.replaceAll(snakeKey, () => buildBadges(value));
         } else {
             const safeValue = escapeText(value);
-            enrichedText = enrichedText.replaceAll(key, safeValue);
-            enrichedText = enrichedText.replaceAll(snakeKey, safeValue);
+            enrichedText = enrichedText.replaceAll(key, () => safeValue);
+            enrichedText = enrichedText.replaceAll(snakeKey, () => safeValue);
         }
     }
 
@@ -166,43 +166,43 @@ window.addEventListener("unichat:event", function ({ detail: event }) {
             const data = event.data;
 
             htmlTemplate = enrichMessage(MESSAGE_TEMPLATE, data);
-            htmlTemplate = htmlTemplate.replace("{twitch_gif}", data.flags["unichat:twitch_gif"] ?? "false");
+            htmlTemplate = htmlTemplate.replace("{twitch_gif}", () => data.flags["unichat:twitch_gif"] ?? "false");
         } else if (event.type === "unichat:donate") {
             /** @type {import("../unichat").UniChatEventDonate['data']} */
             const data = event.data;
 
             htmlTemplate = enrichMessage(DONATE_TEMPLATE, data);
-            htmlTemplate = htmlTemplate.replace("{donate_meta}", enrichMessage(DONATE_TEMPLATE_MESSAGE, data));
+            htmlTemplate = htmlTemplate.replace("{donate_meta}", () => enrichMessage(DONATE_TEMPLATE_MESSAGE, data));
         } else if (event.type === "unichat:sponsor") {
             /** @type {import("../unichat").UniChatEventSponsor['data']} */
             const data = event.data;
 
             htmlTemplate = enrichMessage(SPONSOR_TEMPLATE, data);
-            htmlTemplate = htmlTemplate.replace("{sponsor_meta}", enrichMessage(SPONSOR_TEMPLATE_MESSAGE, data));
+            htmlTemplate = htmlTemplate.replace("{sponsor_meta}", () => enrichMessage(SPONSOR_TEMPLATE_MESSAGE, data));
         } else if (event.type === "unichat:sponsor_gift") {
             /** @type {import("../unichat").UniChatEventSponsorGift['data']} */
             const data = event.data;
 
             htmlTemplate = enrichMessage(SPONSOR_GIFT_TEMPLATE, data);
-            htmlTemplate = htmlTemplate.replace("{sponsor_gift_meta}", enrichMessage(SPONSOR_GIFT_TEMPLATE_MESSAGE, data));
+            htmlTemplate = htmlTemplate.replace("{sponsor_gift_meta}", () => enrichMessage(SPONSOR_GIFT_TEMPLATE_MESSAGE, data));
         } else if (event.type === "unichat:raid") {
             /** @type {import("../unichat").UniChatEventRaid['data']} */
             const data = event.data;
 
             htmlTemplate = enrichMessage(RAID_TEMPLATE, data);
-            htmlTemplate = htmlTemplate.replace("{raid_meta}", enrichMessage(RAID_TEMPLATE_MESSAGE, data));
+            htmlTemplate = htmlTemplate.replace("{raid_meta}", () => enrichMessage(RAID_TEMPLATE_MESSAGE, data));
         } else if (event.type === "unichat:redemption") {
             /** @type {import("../unichat").UniChatEventRedemption['data']} */
             const data = event.data;
 
             htmlTemplate = enrichMessage(REDEMPTION_TEMPLATE, data);
-            htmlTemplate = htmlTemplate.replace("{redemption_meta}", enrichMessage(REDEMPTION_TEMPLATE_MESSAGE, data));
+            htmlTemplate = htmlTemplate.replace("{redemption_meta}", () => enrichMessage(REDEMPTION_TEMPLATE_MESSAGE, data));
         } else if (event.type === "unichat:cheer") {
             /** @type {import("../unichat").UniChatEventCheer['data']} */
             const data = event.data;
 
             htmlTemplate = enrichMessage(CHEER_TEMPLATE, data);
-            htmlTemplate = htmlTemplate.replace("{cheer_meta}", enrichMessage(CHEER_TEMPLATE_MESSAGE, data));
+            htmlTemplate = htmlTemplate.replace("{cheer_meta}", () => enrichMessage(CHEER_TEMPLATE_MESSAGE, data));
         }
 
         if (htmlTemplate != null && MAIN_CONTAINER.querySelector(`div[data-id="${event.data.messageId}"]`) == null) {
